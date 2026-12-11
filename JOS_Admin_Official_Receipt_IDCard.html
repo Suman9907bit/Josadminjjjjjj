@@ -1,0 +1,2672 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Jana Online Service — Pro Admin Suite</title>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Jana Online Service - Smart Admin Control Center with Barcode & QR">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="JOS Admin">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Barcode/QR Scanner & QR Generator Libraries -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --sidebar-bg: #0f172a;
+      --sidebar-hover: #1e293b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --accent: #0ea5e9;
+      --success: #10b981;
+      --success-soft: #d1fae5;
+      --warning: #f59e0b;
+      --warning-soft: #fef3c7;
+      --danger: #ef4444;
+      --danger-soft: #fee2e2;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 25px 50px -12px rgba(15, 23, 42, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    input, textarea, select { font: inherit; user-select: text; }
+    button { font: inherit; cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* =====================================================
+       1. SPLIT-SCREEN ADMIN LOGIN
+    ===================================================== */
+    #landing {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      background: var(--bg-surface);
+    }
+
+    .login-showcase {
+      background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+      color: #ffffff;
+      padding: clamp(32px, 5vw, 64px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-showcase::before {
+      content: "";
+      position: absolute;
+      width: 480px;
+      height: 480px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, transparent 70%);
+      top: -120px;
+      right: -120px;
+      pointer-events: none;
+    }
+
+    .showcase-top { position: relative; z-index: 2; }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 8px 16px 8px 8px;
+      border-radius: 999px;
+      margin-bottom: 32px;
+    }
+
+    .brand-badge img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+    }
+
+    .brand-badge span {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #e0e7ff;
+    }
+
+    .showcase-title {
+      font-size: clamp(28px, 3.4vw, 44px);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .showcase-title span { color: #818cf8; }
+
+    .showcase-desc {
+      font-size: 15px;
+      color: #cbd5e1;
+      max-width: 480px;
+      line-height: 1.7;
+    }
+
+    .quick-links-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 36px;
+    }
+
+    .quick-link-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .quick-link-card:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateX(4px);
+      border-color: rgba(129, 140, 248, 0.5);
+    }
+
+    .quick-link-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .quick-link-card strong { display: block; font-size: 14px; color: #fff; font-weight: 700; }
+    .quick-link-card small { display: block; font-size: 12px; color: #94a3b8; }
+
+    .showcase-footer {
+      position: relative;
+      z-index: 2;
+      margin-top: 32px;
+      font-size: 12px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .login-form-side {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(24px, 5vw, 56px);
+      background: var(--bg-subtle);
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-surface);
+      padding: clamp(28px, 4vw, 40px);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .admin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .login-box h2 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+    .login-box > p { font-size: 14px; color: var(--text-muted); margin-bottom: 28px; }
+
+    .field-group { margin-bottom: 18px; }
+    .field-group label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 7px; }
+
+    .input-shell {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      padding: 0 14px;
+      height: 48px;
+      transition: all 0.2s ease;
+    }
+
+    .input-shell:focus-within {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    }
+
+    .input-shell i { color: #94a3b8; font-size: 15px; margin-right: 10px; }
+    .input-shell input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--text-main); min-width: 0; }
+    .eye-btn { border: 0; background: transparent; color: #94a3b8; padding: 4px; font-size: 15px; }
+    .eye-btn:hover { color: var(--primary); }
+
+    .login-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      font-size: 13px;
+    }
+
+    .check-label { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); cursor: pointer; font-weight: 500; }
+    .check-label input { accent-color: var(--primary); width: 16px; height: 16px; }
+    .secure-tag { color: var(--success); font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+
+    .btn-submit-login {
+      width: 100%;
+      height: 50px;
+      border: 0;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .btn-submit-login:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-submit-login:disabled { opacity: 0.65; cursor: wait; }
+
+    /* =====================================================
+       2. ADMIN WORKSPACE (SIDEBAR + MAIN CONTENT)
+    ===================================================== */
+    #adminPage { min-height: 100vh; display: flex; background: var(--bg-app); }
+
+    .admin-sidebar {
+      width: 265px;
+      background: var(--sidebar-bg);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      z-index: 50;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-brand {
+      padding: 22px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #6366f1, #0ea5e9);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand h3 { font-size: 15px; font-weight: 800; line-height: 1.2; }
+    .sidebar-brand span { font-size: 11px; color: #94a3b8; }
+
+    .sidebar-nav { padding: 18px 12px; flex: 1; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+    .nav-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #64748b; padding: 8px 12px 4px; }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 0;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: all 0.18s ease;
+    }
+
+    .sidebar-link i { width: 18px; text-align: center; font-size: 15px; color: #94a3b8; }
+    .sidebar-link:hover, .sidebar-link.active { background: var(--sidebar-hover); color: #ffffff; }
+    .sidebar-link.active i, .sidebar-link:hover i { color: #818cf8; }
+
+    .sidebar-footer { padding: 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+
+    .btn-sidebar-logout {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+
+    .btn-sidebar-logout:hover { background: var(--danger); color: #fff; }
+
+    .admin-main { flex: 1; margin-left: 265px; min-width: 0; display: flex; flex-direction: column; }
+
+    .admin-topbar {
+      height: 68px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 clamp(16px, 3vw, 32px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .mobile-menu-btn {
+      display: none;
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 16px;
+    }
+
+    .topbar-title h1 { font-size: 18px; font-weight: 800; color: var(--text-main); }
+    .topbar-title p { font-size: 12px; color: var(--text-muted); }
+    .topbar-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+    /* Reusable Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { filter: brightness(0.95); }
+    .btn-whatsapp { background: #22c55e; color: #fff; }
+    .btn-whatsapp:hover { background: #16a34a; }
+    .btn-warning { background: var(--warning-soft); color: #92400e; border-color: #fde68a; }
+    .btn-warning:hover { background: #fde68a; }
+    .btn-danger { background: var(--danger-soft); color: #b91c1c; border-color: #fecaca; }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-ghost { background: #fff; color: var(--text-main); border-color: var(--border); }
+    .btn-ghost:hover { background: var(--bg-subtle); }
+
+    .content-wrapper {
+      padding: clamp(18px, 3vw, 32px);
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* KPI Stats Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .kpi-info small { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+    .kpi-info strong { font-size: 30px; font-weight: 800; color: var(--text-main); line-height: 1.1; }
+    .kpi-icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 20px; }
+    .kpi-blue { background: #e0e7ff; color: #4f46e5; }
+    .kpi-green { background: #d1fae5; color: #059669; }
+    .kpi-red { background: #fee2e2; color: #dc2626; }
+    .kpi-cyan { background: #e0f2fe; color: #0284c7; }
+
+    /* Analytics Mini Strip */
+    .analytics-strip {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+    }
+
+    .mini-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mini-box h3 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .district-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .district-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .district-pill:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .district-pill span {
+      background: var(--primary);
+      color: #fff;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-left: 5px;
+    }
+
+    .quick-action-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Panel Cards */
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title-group h2 { font-size: 18px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 9px; }
+    .panel-title-group p { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+    .panel-body { padding: 24px; }
+
+    /* Notification Form */
+    .notice-form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .form-control-box { display: flex; flex-direction: column; gap: 6px; }
+    .form-control-box.span-full { grid-column: 1 / -1; }
+    .form-control-box label { font-size: 12.5px; font-weight: 700; color: #334155; }
+
+    .clean-input {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 13.5px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .clean-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+
+    .notice-actions-bar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .status-hint { font-size: 12.5px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Bulk Bar */
+    .bulk-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #1e1b4b;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .bulk-bar.active { display: flex; }
+
+    /* User Management Toolbar & Table */
+    .toolbar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      height: 42px;
+    }
+
+    .search-box:focus-within { border-color: var(--primary); background: #fff; }
+    .search-box input { border: 0; outline: 0; background: transparent; width: 100%; font-size: 13.5px; }
+
+    .filter-select {
+      height: 42px;
+      padding: 0 12px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .record-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+
+    .table-container { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; min-width: 1120px; }
+
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 13px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 13px 14px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      color: #334155;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover { background: #f8fafc; }
+
+    .user-cell { display: flex; align-items: center; gap: 10px; }
+
+    .avatar-circle {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid #c7d2fe;
+    }
+
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+    .copy-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .copy-chip:hover { border-color: var(--primary); color: var(--primary); }
+
+    .promo-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .status-pill.active { background: var(--success-soft); color: #065f46; }
+    .status-pill.inactive { background: var(--danger-soft); color: #991b1b; }
+
+    .row-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .row-actions .btn { padding: 6px 9px; font-size: 12px; }
+
+    /* Services Grid */
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+
+    .service-item-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: 0.2s;
+    }
+
+    .service-item-card:hover { background: #fff; border-color: #cbd5e1; box-shadow: var(--shadow-sm); }
+    .service-item-top { display: flex; align-items: flex-start; gap: 12px; }
+
+    .service-emoji {
+      width: 44px; height: 44px;
+      border-radius: 11px;
+      background: #fff;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .service-item-top h3 { font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+    .service-item-top p { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
+
+    /* =====================================================
+       3. MODALS, SCANNER, ID CARD, TOAST & LOADER
+    ===================================================== */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal.active { display: flex; }
+
+    .modal-dialog {
+      background: #fff;
+      width: 100%;
+      max-width: 620px;
+      max-height: 92vh;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+    .modal-close {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-close:hover { background: var(--danger-soft); color: var(--danger); }
+    .modal-body { padding: 22px; overflow-y: auto; }
+
+    .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .detail-box { background: var(--bg-subtle); border: 1px solid var(--border); padding: 11px 14px; border-radius: var(--radius-sm); }
+    .detail-box small { display: block; font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 3px; }
+    .detail-box strong { font-size: 13.5px; color: var(--text-main); word-break: break-word; }
+
+    .edit-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .modal-footer {
+      padding: 16px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--bg-subtle);
+      flex-wrap: wrap;
+    }
+
+    /* Digital ID Card Preview */
+    .id-card-preview {
+      width: 100%;
+      max-width: 360px;
+      margin: 0 auto;
+      background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 60%, #312e81 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .id-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .id-card-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .qr-white-box {
+      background: #fff;
+      padding: 8px;
+      border-radius: 12px;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Scanner Box */
+    #qrReaderBox {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--primary);
+      background: #0f172a;
+    }
+
+    /* Fullscreen Iframe Viewer */
+    .viewer { position: fixed; inset: 0; background: #0f172a; z-index: 2000; display: none; flex-direction: column; }
+    .viewer.active { display: flex; }
+    .viewer-bar { height: 54px; padding: 0 18px; background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: space-between; }
+    .viewer-close { width: 36px; height: 36px; border-radius: 8px; border: 0; background: var(--danger); color: #fff; font-size: 20px; }
+    #serviceFrame { flex: 1; width: 100%; border: 0; background: #fff; }
+
+    /* Toast & Loader */
+    .toast {
+      position: fixed;
+      right: 20px; bottom: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(120px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 3000;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { background: #065f46; }
+    .toast.error { background: #991b1b; }
+
+    .loader {
+      position: fixed;
+      inset: 0;
+      background: rgba(248, 250, 252, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 4000;
+    }
+    .loader.active { display: flex; }
+    .loader-card { background: #fff; padding: 28px 36px; border-radius: 20px; border: 1px solid var(--border); box-shadow: var(--shadow-lg); text-align: center; }
+    .spinner { width: 38px; height: 38px; border: 3.5px solid var(--primary-soft); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.75s linear infinite; margin: 0 auto 12px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 45; }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .analytics-strip { grid-template-columns: 1fr; }
+      .notice-form-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      #landing { grid-template-columns: 1fr; }
+      .login-showcase { padding: 28px 22px; }
+      .quick-links-grid { grid-template-columns: repeat(3, 1fr); margin-top: 20px; }
+      .quick-link-card { flex-direction: column; text-align: center; padding: 12px 8px; }
+      .quick-link-card small { display: none; }
+
+      .admin-sidebar { transform: translateX(-100%); }
+      .admin-sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.active { display: block; }
+      .admin-main { margin-left: 0; }
+      .mobile-menu-btn { display: grid; place-items: center; }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid, .notice-form-grid, .details-grid, .edit-form-grid, .quick-action-strip { grid-template-columns: 1fr; }
+      .quick-links-grid { grid-template-columns: 1fr; }
+      .quick-link-card { flex-direction: row; text-align: left; }
+      .panel-header, .panel-body { padding: 16px; }
+    }
+
+    /* =====================================================
+       JOS OFFICIAL MEMBER CARD + SERVICE RECEIPT
+    ===================================================== */
+    .jos-id-photo{width:76px;height:92px;object-fit:cover;border:2px solid rgba(255,255,255,.8);border-radius:8px;background:#fff}
+    .id-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)}
+    .id-card-barcode{background:#fff;border-radius:6px;padding:4px 7px;min-width:0;flex:1}
+    .id-card-barcode svg{width:100%;height:42px}
+    .id-card-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .receipt-paper{background:#fff;color:#172033;border:1px solid #d8dee9;border-radius:12px;padding:26px;max-width:780px;margin:auto;font-family:Arial,'Noto Sans Bengali',sans-serif}
+    .receipt-company-head{display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:3px solid #12304a;padding-bottom:14px;margin-bottom:15px}
+    .receipt-company-head h2{font-size:21px;color:#102a43;letter-spacing:.4px}
+    .receipt-company-head p{font-size:11px;color:#526477;margin-top:3px}
+    .receipt-doc-title{text-align:center;margin:12px 0 16px}
+    .receipt-doc-title h3{font-size:18px;letter-spacing:1px;color:#102a43}
+    .receipt-doc-title small{font-size:11px;color:#667085}
+    .receipt-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;background:#f2f6fa;padding:9px 11px;border-radius:6px;margin-bottom:14px}
+    .receipt-user{display:grid;grid-template-columns:1fr 95px;gap:14px;align-items:start;margin:12px 0 16px}
+    .receipt-user-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px}
+    .receipt-field{font-size:11px;overflow-wrap:anywhere}
+    .receipt-field b{display:block;color:#607084;font-size:9px;text-transform:uppercase;margin-bottom:2px}
+    .receipt-photo{width:88px;height:104px;object-fit:cover;border:1px solid #cbd5e1;border-radius:5px;background:#f1f5f9}
+    .receipt-table{width:100%;border-collapse:collapse;min-width:0;margin:12px 0}
+    .receipt-table th{background:#12304a;color:#fff;text-transform:none;font-size:10px;padding:9px;text-align:left}
+    .receipt-table td{border:1px solid #d9e1ea;padding:8px;font-size:10.5px}
+    .receipt-total{margin-left:auto;width:min(100%,280px);font-size:12px}
+    .receipt-total div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #e5eaf0}
+    .receipt-total .gross{font-size:15px;font-weight:800;color:#102a43;border-top:2px solid #102a43;margin-top:5px;padding-top:9px}
+    .receipt-validity{background:#eff6ff;border-left:4px solid #2563eb;padding:9px 12px;font-size:11px;margin:14px 0}
+    .admin-authorised-stamp{display:inline-block;border:2px solid #c51f32;color:#c51f32;border-radius:4px;padding:5px 9px;font-size:10px;font-weight:900;letter-spacing:1px;transform:rotate(-4deg);text-align:center;line-height:1.35}
+    .receipt-footer{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-top:24px;padding-top:12px;border-top:1px dashed #9aa8b7}
+    .receipt-footer p{font-size:9px;color:#667085;line-height:1.6}
+    .receipt-barcode{max-width:230px;background:#fff;padding:4px}
+    .receipt-barcode svg{width:100%;height:48px}
+    .receipt-note{font-size:9px;color:#667085;margin-top:12px;text-align:center}
+    .receipt-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .admin-authorised-row{display:inline-block;background:#fff1f2;color:#b91c1c;border:1px solid #fecdd3;border-radius:4px;padding:3px 6px;font-size:9px;font-weight:900;letter-spacing:.4px;white-space:nowrap}
+    @media(max-width:600px){
+      .receipt-paper{padding:14px}
+      .receipt-company-head h2{font-size:16px}
+      .receipt-user{grid-template-columns:1fr 76px}
+      .receipt-photo{width:70px;height:84px}
+      .receipt-user-grid{grid-template-columns:1fr}
+      .receipt-table{min-width:0}
+      .receipt-table th,.receipt-table td{padding:6px 4px;font-size:9px}
+    }
+    @media print{
+      body.jos-printing *{visibility:hidden!important}
+      body.jos-printing #receiptPrintArea,body.jos-printing #receiptPrintArea *{visibility:visible!important}
+      body.jos-printing #receiptPrintArea{position:absolute;left:0;top:0;width:100%;border:0;margin:0;padding:10mm;box-shadow:none}
+      body.jos-card-printing *{visibility:hidden!important}
+      body.jos-card-printing #digitalIdCardArea,body.jos-card-printing #digitalIdCardArea *{visibility:visible!important}
+      body.jos-card-printing #digitalIdCardArea{position:absolute;left:10mm;top:10mm;width:86mm;max-width:86mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      @page{size:A4;margin:10mm}
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================
+       1. ADMIN LOGIN VIEW
+  ===================================================== -->
+  <section id="landing">
+    <div class="login-showcase">
+      <div class="showcase-top">
+        <div class="brand-badge">
+          <img src="https://lh3.googleusercontent.com/a-/ALV-UjU7cHPZFGO9gFXLALp74oNXb6GSIh5C79vtvmw7_MtTelJdO-Wq=w1425" alt="JOS Logo">
+          <span>JANA ONLINE SERVICE</span>
+        </div>
+
+        <h1 class="showcase-title">
+          Smart Admin &amp; <span>Barcode Control</span> Suite
+        </h1>
+
+        <p class="showcase-desc">
+          লাইভ বারকোড/QR স্ক্যানার, ডিজিটাল আইডি কার্ড জেনারেটর, বাল্ক ইউজার কন্ট্রোল এবং ডাইরেক্ট হোয়াটসঅ্যাপ সাপোর্ট—সব এক জায়গায়।
+        </p>
+
+        <div class="quick-links-grid">
+          <div class="quick-link-card iframe-feature" data-url="https://suman9907bit.github.io/syber-information/" data-title="Cyber Security Info">
+            <div class="quick-link-icon"><i class="fa-solid fa-shield-virus"></i></div>
+            <div>
+              <strong>Cyber Info</strong>
+              <small>সাইবার অপরাধের ধরন ও সতর্কবার্তা</small>
+            </div>
+          </div>
+
+          <div class="quick-link-card iframe-feature" data-url="https://suman9907bit.github.io/josstatuschaskrjoifjigjirjgjhsd/" data-title="Account Status Check">
+            <div class="quick-link-icon"><i class="fa-solid fa-user-check"></i></div>
+            <div>
+              <strong>Account Status Check</strong>
+              <small>অ্যাকাউন্টের বর্তমান অবস্থা যাচাই করুন</small>
+            </div>
+          </div>
+
+          <div class="quick-link-card iframe-feature" data-url="https://suman9907bit.github.io/Contact/" data-title="Technical Support">
+            <div class="quick-link-icon"><i class="fa-solid fa-headset"></i></div>
+            <div>
+              <strong>Technical Support</strong>
+              <small>সরাসরি কাস্টমার সাপোর্ট ও যোগাযোগ</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="showcase-footer">
+        <span>© 2026 Jana Online Service</span>
+        <span>•</span>
+        <span>Barcode &amp; QR Enabled</span>
+      </div>
+    </div>
+
+    <div class="login-form-side">
+      <div class="login-box">
+        <div class="admin-pill">
+          <i class="fa-solid fa-shield-halved"></i> Restricted Admin Access
+        </div>
+        <h2>Administrator Login</h2>
+        <p>আপনার Admin ID এবং Password দিয়ে কন্ট্রোল প্যানেলে প্রবেশ করুন।</p>
+
+        <form id="loginForm">
+          <input type="hidden" id="loginType" value="admin">
+
+          <div class="field-group">
+            <label for="loginId">Admin ID</label>
+            <div class="input-shell">
+              <i class="fa-solid fa-user-shield"></i>
+              <input type="text" id="loginId" placeholder="আপনার Admin ID দিন" autocomplete="username" required>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="loginPassword">Password</label>
+            <div class="input-shell">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>
+              <button type="button" class="eye-btn" id="togglePassword" aria-label="Show password">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="login-meta">
+            <label class="check-label">
+              <input type="checkbox" id="rememberLogin">
+              <span>Remember ID</span>
+            </label>
+            <span class="secure-tag"><i class="fa-solid fa-circle-check"></i> Encrypted</span>
+          </div>
+
+          <button type="submit" class="btn-submit-login" id="loginSubmitBtn">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Sign In to Dashboard</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       2. ADMIN DASHBOARD WORKSPACE
+  ===================================================== -->
+  <section id="adminPage" class="hidden">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo">JOS</div>
+        <div>
+          <h3>Jana Online</h3>
+          <span>Pro Admin Suite</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-label">Navigation</div>
+        <a href="#secOverview" class="sidebar-link active" data-nav>
+          <i class="fa-solid fa-chart-pie"></i> Overview &amp; Analytics
+        </a>
+        <a href="#secNotifications" class="sidebar-link" data-nav>
+          <i class="fa-solid fa-bell"></i> Send Notification
+        </a>
+        <a href="#secUsers" class="sidebar-link" data-nav>
+          <i class="fa-solid fa-users"></i> User Management
+        </a>
+        <a href="#secServices" class="sidebar-link" data-nav>
+          <i class="fa-solid fa-layer-group"></i> Service Management
+        </a>
+
+        <div class="nav-label" style="margin-top:10px;">Smart Tools</div>
+        <button type="button" class="sidebar-link" onclick="openBarcodeScanner()">
+          <i class="fa-solid fa-qrcode"></i> Barcode / QR Scanner
+        </button>
+        <button type="button" class="sidebar-link" onclick="exportAdminUsers('csv')">
+          <i class="fa-solid fa-file-arrow-down"></i> Download Backup CSV
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn-sidebar-logout" id="adminLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout Session
+        </button>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="topbar-title">
+            <h1>Admin Control Center</h1>
+            <p>Barcode Scanner • Digital ID • Live Sync</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="btn btn-dark" onclick="openBarcodeScanner()">
+            <i class="fa-solid fa-qrcode"></i> Scan Barcode / QR
+          </button>
+          <button type="button" class="btn btn-ghost" id="adminRefreshBtn">
+            <i class="fa-solid fa-rotate"></i> Sync
+          </button>
+          <button type="button" class="btn btn-primary" id="addServiceBtn">
+            <i class="fa-solid fa-plus"></i> New Service
+          </button>
+        </div>
+      </header>
+
+      <div class="content-wrapper">
+        <!-- KPI Cards -->
+        <div id="secOverview" class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-info">
+              <small>Total Users</small>
+              <strong id="totalUsers">0</strong>
+            </div>
+            <div class="kpi-icon kpi-blue"><i class="fa-solid fa-users"></i></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-info">
+              <small>Active Users</small>
+              <strong id="activeUsers">0</strong>
+            </div>
+            <div class="kpi-icon kpi-green"><i class="fa-solid fa-user-check"></i></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-info">
+              <small>Inactive Users</small>
+              <strong id="inactiveUsers">0</strong>
+            </div>
+            <div class="kpi-icon kpi-red"><i class="fa-solid fa-user-clock"></i></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-info">
+              <small>Total Services</small>
+              <strong id="totalServices">0</strong>
+            </div>
+            <div class="kpi-icon kpi-cyan"><i class="fa-solid fa-cubes"></i></div>
+          </div>
+        </div>
+
+        <!-- District Analytics & Smart Tools Strip -->
+        <div class="analytics-strip">
+          <div class="mini-box">
+            <h3>
+              <span><i class="fa-solid fa-map-location-dot" style="color:var(--primary)"></i> District-wise User Distribution</span>
+              <small style="color:var(--text-muted); font-weight:600;">Click to filter</small>
+            </h3>
+            <div id="districtBreakdown" class="district-pills">
+              <span style="font-size:12px; color:var(--text-muted);">Loading districts...</span>
+            </div>
+          </div>
+
+          <div class="mini-box">
+            <h3><span><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--primary)"></i> Instant Admin Tools</span></h3>
+            <div class="quick-action-strip">
+              <button type="button" class="btn btn-dark" onclick="openBarcodeScanner()">
+                <i class="fa-solid fa-camera"></i> Camera Scan ID
+              </button>
+              <button type="button" class="btn btn-ghost" onclick="filterByPromoOnly()">
+                <i class="fa-solid fa-tag" style="color:#d97706"></i> Promo Code Users
+              </button>
+              <button type="button" class="btn btn-ghost" onclick="resetAllFilters()">
+                <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filters
+              </button>
+              <button type="button" class="btn btn-ghost" onclick="exportAdminUsers('excel')">
+                <i class="fa-solid fa-file-excel" style="color:#059669"></i> Export Excel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notification Management -->
+        <div id="secNotifications" class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2><i class="fa-solid fa-paper-plane" style="color:var(--primary)"></i> Notification Broadcast</h2>
+              <p>সকল ইউজার অথবা নির্দিষ্ট User ID-তে সরাসরি নোটিফিকেশন পাঠান।</p>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <form id="adminNotificationForm" class="notice-form-grid">
+              <div class="form-control-box">
+                <label for="adminNotificationTitle">Notification Title *</label>
+                <input id="adminNotificationTitle" class="clean-input" type="text" maxlength="100" placeholder="যেমন: Important System Update" required>
+              </div>
+
+              <div class="form-control-box">
+                <label for="adminNotificationType">Category / Type</label>
+                <select id="adminNotificationType" class="clean-input">
+                  <option value="General">General</option>
+                  <option value="Important">Important</option>
+                  <option value="Update">Update</option>
+                  <option value="Alert">Alert</option>
+                </select>
+              </div>
+
+              <div class="form-control-box">
+                <label for="adminNotificationTarget">Recipient Target</label>
+                <select id="adminNotificationTarget" class="clean-input">
+                  <option value="all">All Users (Broadcast)</option>
+                  <option value="specific">Specific User ID</option>
+                </select>
+              </div>
+
+              <div id="adminNotificationUserWrap" class="form-control-box span-full hidden">
+                <label for="adminNotificationUserId">Target User ID *</label>
+                <input id="adminNotificationUserId" class="clean-input" type="text" maxlength="60" placeholder="সঠিক User ID লিখুন">
+              </div>
+
+              <div class="form-control-box span-full">
+                <label for="adminNotificationMessage">Message Content *</label>
+                <textarea id="adminNotificationMessage" class="clean-input" rows="3" maxlength="1500" placeholder="এখানে বিস্তারিত বার্তা লিখুন..." required></textarea>
+              </div>
+
+              <div class="notice-actions-bar">
+                <span class="status-hint">
+                  <i class="fa-solid fa-circle-info" style="color:var(--primary)"></i>
+                  <span id="adminNotificationStatus">পাঠানোর আগে Title ও Message যাচাই করুন।</span>
+                </span>
+                <button type="submit" class="btn btn-primary" id="adminSendNotificationBtn">
+                  <i class="fa-solid fa-paper-plane"></i> Send Notification
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- User Management -->
+        <div id="secUsers" class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2><i class="fa-solid fa-address-book" style="color:var(--primary)"></i> User Directory &amp; Smart Actions</h2>
+              <p>QR ID কার্ড তৈরি, WhatsApp মেসেজ, বাল্ক স্ট্যাটাস আপডেট ও রিপোর্ট এক্সপোর্ট।</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost" onclick="exportAdminUsers('csv')"><i class="fa-solid fa-file-csv"></i> CSV</button>
+              <button type="button" class="btn btn-ghost" onclick="exportAdminUsers('excel')"><i class="fa-solid fa-file-excel" style="color:#059669"></i> Excel</button>
+              <button type="button" class="btn btn-ghost" onclick="exportAdminUsers('pdf')"><i class="fa-solid fa-print"></i> Print / PDF</button>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <!-- Bulk Action Floating Bar -->
+            <div id="bulkActionBar" class="bulk-bar">
+              <div>
+                <strong id="bulkSelectedCount">0 users selected</strong>
+                <span style="font-size:12px; color:#c7d2fe; margin-left:8px;">এক সাথে অ্যাকশন নিন:</span>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-success" onclick="bulkToggleUsers('active')">
+                  <i class="fa-solid fa-check"></i> Activate Selected
+                </button>
+                <button type="button" class="btn btn-danger" onclick="bulkToggleUsers('inactive')">
+                  <i class="fa-solid fa-ban"></i> Deactivate Selected
+                </button>
+                <button type="button" class="btn btn-ghost" onclick="clearBulkSelection()">Cancel</button>
+              </div>
+            </div>
+
+            <div class="toolbar-row">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass" style="color:#94a3b8"></i>
+                <input id="adminUserSearch" type="search" placeholder="Search by Name, User ID, Mobile, Office, District or Promo Code...">
+              </div>
+              <select id="adminUserStatusFilter" class="filter-select" aria-label="Filter status">
+                <option value="all">All Status</option>
+                <option value="active">Active Only</option>
+                <option value="inactive">Inactive Only</option>
+              </select>
+              <span class="record-badge" id="adminUserResultCount">0 records</span>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:40px;"><input type="checkbox" id="selectAllUsers" title="Select all"></th>
+                    <th>User ID</th>
+                    <th>User Name</th>
+                    <th>Mobile / WhatsApp</th>
+                    <th>Office &amp; District</th>
+                    <th>Promo Code</th>
+                    <th>Status</th>
+                    <th>Smart Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Service Management -->
+        <div id="secServices" class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2><i class="fa-solid fa-cubes" style="color:var(--primary)"></i> Portal Services</h2>
+              <p>ইউজার ড্যাশবোর্ডে অ্যাসাইন করার জন্য সার্ভিস লিস্ট।</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('addServiceBtn').click()">
+              <i class="fa-solid fa-plus"></i> Add Service
+            </button>
+          </div>
+
+          <div class="panel-body">
+            <div id="adminServices" class="services-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       3. MODALS (SCANNER, DIGITAL QR ID CARD, DETAILS, EDIT)
+  ===================================================== -->
+  <!-- Barcode / QR Scanner Modal -->
+  <div class="modal" id="scannerModal">
+    <div class="modal-dialog" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-qrcode" style="color:var(--primary)"></i> Scan User Barcode / QR</h2>
+        <button type="button" class="modal-close" onclick="closeBarcodeScanner()">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+          ক্যামেরার সামনে ইউজারের QR Code বা Barcode ধরুন অথবা নিচে ম্যানুয়ালি ID লিখুন।
+        </p>
+        <div id="qrReaderBox"></div>
+        <div style="margin-top:16px; display:flex; gap:8px;">
+          <input type="text" id="manualScanInput" class="clean-input" placeholder="অথবা Barcode / User ID টাইপ করুন...">
+          <button type="button" class="btn btn-primary" onclick="handleScannedCode($('manualScanInput').value)">Find</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Digital ID Card & QR Modal -->
+  <div class="modal" id="qrIdCardModal">
+    <div class="modal-dialog" style="max-width: 460px;">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-id-card" style="color:var(--primary)"></i> Digital Member ID Card</h2>
+        <button type="button" class="modal-close" data-close="qrIdCardModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="digitalIdCardArea" class="id-card-preview">
+          <div class="id-card-top">
+            <div>
+              <strong style="font-size:14px; letter-spacing:0.5px;">JANA ONLINE SERVICE</strong>
+              <span style="display:block; font-size:10px; color:#a5b4fc;">OFFICIAL MEMBER ID • JOS</span>
+            </div>
+            <span id="idCardStatusBadge" style="font-size:10px; font-weight:800; padding:3px 9px; border-radius:999px; background:#10b981; color:#fff;">ACTIVE</span>
+          </div>
+          <div class="id-card-body">
+            <img id="idCardPhoto" class="jos-id-photo" alt="Member photo" src="">
+            <div style="flex:1;min-width:0">
+              <small style="font-size:9px;color:#94a3b8;text-transform:uppercase">Member Name</small>
+              <h3 id="idCardName" style="font-size:16px;font-weight:800;margin-bottom:5px;">-</h3>
+              <small style="font-size:9px;color:#94a3b8;text-transform:uppercase">Member ID</small>
+              <p id="idCardUserId" style="font-size:13px;font-weight:800;color:#a5b4fc;margin-bottom:5px;">-</p>
+              <small style="font-size:9px;color:#94a3b8;text-transform:uppercase">Office / District</small>
+              <p id="idCardOffice" style="font-size:10px;color:#e2e8f0;">-</p>
+            </div>
+            <div class="qr-white-box"><div id="userQrCodeBox"></div></div>
+          </div>
+          <div class="id-card-bottom">
+            <div class="id-card-barcode"><svg id="userIdBarcode"></svg></div>
+            <small style="font-size:8px;color:#cbd5e1;text-align:right">Scan to verify<br>JOS MEMBER</small>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer id-card-actions">
+        <button type="button" class="btn btn-whatsapp" id="shareIdWhatsAppBtn"><i class="fa-brands fa-whatsapp"></i> Send Details</button>
+        <button type="button" class="btn btn-ghost" onclick="printMemberCard()"><i class="fa-solid fa-print"></i> Print ID</button>
+        <button type="button" class="btn btn-primary" onclick="downloadMemberCard()"><i class="fa-solid fa-download"></i> Download ID</button>
+        <button type="button" class="btn btn-primary" onclick="downloadQrPng()"><i class="fa-solid fa-download"></i> Download QR</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Official member service receipt -->
+  <div class="modal" id="userReceiptModal">
+    <div class="modal-dialog" style="max-width:850px">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-file-invoice-dollar" style="color:#0f766e"></i> Member Service Receipt</h2>
+        <button type="button" class="modal-close" data-close="userReceiptModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="receiptPrintArea" class="receipt-paper"></div>
+        <div class="receipt-actions">
+          <button type="button" class="btn btn-dark" onclick="printUserReceipt()"><i class="fa-solid fa-print"></i> Print / Save PDF</button>
+          <button type="button" class="btn btn-primary" onclick="downloadReceiptWord()"><i class="fa-solid fa-file-word"></i> Download Word</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Details Modal -->
+  <div class="modal" id="userDetailsModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2>User Full Profile &amp; Assigned Services</h2>
+        <button type="button" class="modal-close" data-close="userDetailsModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="adminProfileContent" class="details-grid"></div>
+        <div id="userAssignedServicesPreview" style="margin-top:16px;"></div>
+      </div>
+      <div class="modal-footer" id="userDetailsFooter"></div>
+    </div>
+  </div>
+
+  <!-- Edit User Modal -->
+  <div class="modal" id="editUserModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2>Edit User Profile</h2>
+        <button type="button" class="modal-close" data-close="editUserModal">&times;</button>
+      </div>
+      <form id="editUserForm">
+        <div class="modal-body">
+          <input type="hidden" id="editOldUserId">
+          <div class="edit-form-grid">
+            <div class="form-control-box">
+              <label>User ID</label>
+              <input id="editUserId" class="clean-input" required>
+            </div>
+            <div class="form-control-box">
+              <label>Full Name</label>
+              <input id="editName" class="clean-input" required>
+            </div>
+            <div class="form-control-box">
+              <label>Designation</label>
+              <input id="editDesignation" class="clean-input" required>
+            </div>
+            <div class="form-control-box">
+              <label>Mobile</label>
+              <input id="editMobile" class="clean-input" required>
+            </div>
+            <div class="form-control-box">
+              <label>Email</label>
+              <input id="editEmail" class="clean-input">
+            </div>
+            <div class="form-control-box">
+              <label>Office Name</label>
+              <input id="editOfficeName" class="clean-input" required>
+            </div>
+            <div class="form-control-box">
+              <label>Office Type</label>
+              <input id="editOfficeType" class="clean-input" required>
+            </div>
+            <div class="form-control-box">
+              <label>District</label>
+              <input id="editDistrict" class="clean-input" required>
+            </div>
+            <div class="form-control-box">
+              <label>State</label>
+              <input id="editState" class="clean-input" required>
+            </div>
+            <div class="form-control-box">
+              <label>Pincode</label>
+              <input id="editPincode" class="clean-input" required>
+            </div>
+            <div class="form-control-box">
+              <label>Promo Code</label>
+              <input id="editGST" class="clean-input" placeholder="Optional">
+            </div>
+            <div class="form-control-box">
+              <label>New Password</label>
+              <input id="editPassword" class="clean-input" type="password" placeholder="পরিবর্তন করতে চাইলে লিখুন">
+            </div>
+            <div class="form-control-box" style="grid-column: 1 / -1;">
+              <label>Office Address</label>
+              <textarea id="editOfficeAddress" class="clean-input" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="editUserModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Service Modal -->
+  <div class="modal" id="serviceModal">
+    <div class="modal-dialog" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2>Add New Service</h2>
+        <button type="button" class="modal-close" data-close="serviceModal">&times;</button>
+      </div>
+      <form id="serviceForm">
+        <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="form-control-box">
+            <label>Service Name *</label>
+            <input id="serviceName" class="clean-input" placeholder="যেমন: PAN Card Portal" required>
+          </div>
+          <div class="form-control-box">
+            <label>Icon (Emoji)</label>
+            <input id="serviceIcon" class="clean-input" placeholder="যেমন: 🪪 / 🧾 / 📄">
+          </div>
+          <div class="form-control-box">
+            <label>Description</label>
+            <textarea id="serviceDescription" class="clean-input" rows="2" placeholder="সার্ভিস সম্পর্কে সংক্ষিপ্ত বিবরণ"></textarea>
+          </div>
+          <div class="form-control-box">
+            <label>Service URL *</label>
+            <input type="url" id="serviceUrl" class="clean-input" placeholder="https://example.com/" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="serviceModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Service</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Assign Services Modal -->
+  <div class="modal" id="assignModal">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2>Assign Services to User</h2>
+        <button type="button" class="modal-close" data-close="assignModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="assignUserId">
+        <div id="assignServicesList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close="assignModal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveAssignmentsBtn">Save Assignments</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Service Viewer -->
+  <div class="viewer" id="serviceViewer">
+    <div class="viewer-bar">
+      <strong id="viewerTitle">Service Preview</strong>
+      <button type="button" class="viewer-close" id="viewerClose">&times;</button>
+    </div>
+    <iframe id="serviceFrame" title="Service Viewer" allow="camera; microphone; geolocation; payment"></iframe>
+  </div>
+
+  <!-- Toast & Loader -->
+  <div id="toast" class="toast"></div>
+  <div id="loader" class="loader">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <strong id="loaderText" style="font-size:14px; color:var(--text-main);">Please wait...</strong>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       GOOGLE APPS SCRIPT DATABASE ENDPOINT (100% UNCHANGED)
+    ============================================================ */
+    const API_URL = "https://script.google.com/macros/s/AKfycbwKtCPxdQtttx7A6TEL6qE-7cWRqzR2ak50TfDS8IKFFH8WViYSLQ8FR8PiZzMRy6Ek/exec";
+
+    let currentAdmin = null;
+    let allUsers = [];
+    let allServices = [];
+    let allAssignments = [];
+    let promoOnlyFilter = false;
+    let html5QrScanner = null;
+    let currentQrUserId = "";
+
+    const $ = id => document.getElementById(id);
+
+    document.addEventListener("contextmenu", e => e.preventDefault());
+    document.addEventListener("dragstart", e => {
+      if (!e.target?.closest?.("input, textarea")) e.preventDefault();
+    });
+
+    function showLoader(text = "Please wait...") {
+      $("loaderText").textContent = text;
+      $("loader").classList.add("active");
+    }
+
+    function hideLoader() {
+      $("loader").classList.remove("active");
+    }
+
+    function showToast(message, type = "") {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.className = "toast show " + type;
+      setTimeout(() => { toast.className = "toast"; }, 3400);
+    }
+
+    async function api(action, data = {}) {
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, ...data })
+        });
+        if (!res.ok) throw new Error("Server Error: " + res.status);
+        return await res.json();
+      } catch (err) {
+        console.error(err);
+        return { success: false, message: "Server-এর সাথে সংযোগ করা যাচ্ছে না।" };
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      bindEvents();
+      restoreSession();
+    });
+
+    function bindEvents() {
+      $("loginForm").addEventListener("submit", handleLogin);
+      $("adminLogoutBtn").addEventListener("click", adminLogout);
+      $("adminRefreshBtn").addEventListener("click", loadAdminData);
+      $("adminUserSearch").addEventListener("input", renderAdminUsers);
+      $("adminUserStatusFilter").addEventListener("change", renderAdminUsers);
+      $("editUserForm").addEventListener("submit", saveEditedUser);
+      $("serviceForm").addEventListener("submit", createService);
+      $("saveAssignmentsBtn").addEventListener("click", saveAssignments);
+      $("adminNotificationForm").addEventListener("submit", sendAdminNotification);
+      $("viewerClose").addEventListener("click", closeServiceViewer);
+
+      $("selectAllUsers").addEventListener("change", function () {
+        document.querySelectorAll(".user-row-check").forEach(cb => { cb.checked = this.checked; });
+        updateBulkBar();
+      });
+
+      $("addServiceBtn").addEventListener("click", () => {
+        $("serviceForm").reset();
+        openModal("serviceModal");
+      });
+
+      $("adminNotificationTarget").addEventListener("change", function () {
+        $("adminNotificationUserWrap").classList.toggle("hidden", this.value !== "specific");
+      });
+
+      $("togglePassword").addEventListener("click", function () {
+        const input = $("loginPassword");
+        const icon = this.querySelector("i");
+        const isPass = input.type === "password";
+        input.type = isPass ? "text" : "password";
+        icon.className = isPass ? "fa-solid fa-eye-slash" : "fa-solid fa-eye";
+      });
+
+      const remember = $("rememberLogin");
+      const loginId = $("loginId");
+      const savedId = localStorage.getItem("jos_saved_login");
+      if (savedId) {
+        loginId.value = savedId;
+        remember.checked = true;
+      }
+      loginId.addEventListener("input", () => {
+        if (remember.checked) localStorage.setItem("jos_saved_login", loginId.value.trim());
+      });
+      remember.addEventListener("change", () => {
+        if (remember.checked && loginId.value.trim()) {
+          localStorage.setItem("jos_saved_login", loginId.value.trim());
+        } else {
+          localStorage.removeItem("jos_saved_login");
+        }
+      });
+
+      const sidebar = $("adminSidebar");
+      const backdrop = $("sidebarBackdrop");
+      $("mobileMenuBtn").addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+        backdrop.classList.toggle("active");
+      });
+      backdrop.addEventListener("click", () => {
+        sidebar.classList.remove("open");
+        backdrop.classList.remove("active");
+      });
+      document.querySelectorAll("[data-nav]").forEach(link => {
+        link.addEventListener("click", () => {
+          document.querySelectorAll("[data-nav]").forEach(l => l.classList.remove("active"));
+          link.classList.add("active");
+          sidebar.classList.remove("open");
+          backdrop.classList.remove("active");
+        });
+      });
+
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+
+      document.querySelectorAll(".iframe-feature").forEach(card => {
+        card.addEventListener("click", function () {
+          const url = this.dataset.url;
+          const title = this.dataset.title || "Jana Online Service";
+          if (url) openService(title, url);
+        });
+      });
+    }
+
+    /* ============================================================
+       LOGIN & SESSION
+    ============================================================ */
+    async function handleLogin(e) {
+      e.preventDefault();
+      const loginId = $("loginId").value.trim();
+      const password = $("loginPassword").value;
+
+      if (!loginId || !password) {
+        showToast("Admin ID এবং Password দিন।", "error");
+        return;
+      }
+
+      const btn = $("loginSubmitBtn");
+      btn.disabled = true;
+      showLoader("Authenticating Admin...");
+
+      try {
+        const result = await api("login", { loginType: "admin", loginId, password });
+
+        if (!result || !result.success) {
+          showToast(result?.message || "Login failed. আবার চেষ্টা করুন।", "error");
+          return;
+        }
+
+        if (result.type === "admin" && result.admin) {
+          currentAdmin = result.admin;
+          sessionStorage.removeItem("jos_user");
+          sessionStorage.setItem("jos_admin", JSON.stringify(result.admin));
+          showAdminPage();
+          await loadAdminData();
+          return;
+        }
+
+        showToast("এই প্যানেলে শুধুমাত্র Admin Login অনুমোদিত।", "error");
+      } catch (err) {
+        showToast("Login করতে সমস্যা হয়েছে।", "error");
+      } finally {
+        hideLoader();
+        btn.disabled = false;
+      }
+    }
+
+    function showAdminPage() {
+      if (!currentAdmin) return;
+      $("landing").classList.add("hidden");
+      $("adminPage").classList.remove("hidden");
+    }
+
+    function adminLogout() {
+      currentAdmin = null;
+      sessionStorage.removeItem("jos_admin");
+      location.reload();
+    }
+
+    async function restoreSession() {
+      try {
+        sessionStorage.removeItem("jos_user");
+        const savedAdmin = sessionStorage.getItem("jos_admin");
+        if (savedAdmin) {
+          currentAdmin = JSON.parse(savedAdmin);
+          showAdminPage();
+          await loadAdminData();
+        }
+      } catch (e) {
+        sessionStorage.clear();
+      }
+    }
+
+    /* ============================================================
+       LOAD & RENDER ADMIN DATA + ANALYTICS
+    ============================================================ */
+    async function loadAdminData() {
+      showLoader("Syncing Google Sheet Data...");
+      const result = await api("getAdminData");
+      hideLoader();
+
+      if (!result.success) {
+        showToast(result.message || "Data load failed", "error");
+        return;
+      }
+
+      allUsers = result.users || [];
+      allServices = result.services || [];
+      allAssignments = result.assignments || [];
+
+      renderDistrictAnalytics();
+      renderAdminUsers();
+      renderAdminServices();
+      updateStats();
+    }
+
+    function updateStats() {
+      const total = allUsers.length;
+      const active = allUsers.filter(u => String(u.status).toLowerCase() === "active").length;
+
+      $("totalUsers").textContent = total;
+      $("activeUsers").textContent = active;
+      $("inactiveUsers").textContent = total - active;
+      $("totalServices").textContent = allServices.length;
+    }
+
+    function renderDistrictAnalytics() {
+      const map = {};
+      allUsers.forEach(u => {
+        const d = (u.district || "Other").trim();
+        map[d] = (map[d] || 0) + 1;
+      });
+
+      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      const box = $("districtBreakdown");
+
+      if (!entries.length) {
+        box.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">No district data</span>`;
+        return;
+      }
+
+      box.innerHTML = entries.map(([dist, count]) => `
+        <button type="button" class="district-pill" onclick="filterByDistrict('${escapeJS(dist)}')">
+          ${escapeHTML(dist)} <span>${count}</span>
+        </button>
+      `).join("");
+    }
+
+    function filterByDistrict(dist) {
+      promoOnlyFilter = false;
+      $("adminUserSearch").value = dist;
+      renderAdminUsers();
+      document.getElementById("secUsers").scrollIntoView({ behavior: "smooth" });
+      showToast(`Filtered by District: ${dist}`);
+    }
+
+    function filterByPromoOnly() {
+      promoOnlyFilter = !promoOnlyFilter;
+      renderAdminUsers();
+      document.getElementById("secUsers").scrollIntoView({ behavior: "smooth" });
+      showToast(promoOnlyFilter ? "Showing Promo Code users only" : "Showing all users");
+    }
+
+    function resetAllFilters() {
+      promoOnlyFilter = false;
+      $("adminUserSearch").value = "";
+      $("adminUserStatusFilter").value = "all";
+      renderAdminUsers();
+      showToast("All filters cleared");
+    }
+
+    function getFilteredAdminUsers() {
+      const q = ($("adminUserSearch").value || "").trim().toLowerCase();
+      const status = $("adminUserStatusFilter").value || "all";
+
+      return allUsers.filter(user => {
+        const active = String(user.status || "").toLowerCase() === "active";
+        if (status === "active" && !active) return false;
+        if (status === "inactive" && active) return false;
+        if (promoOnlyFilter && !(user.promoCode || user.gst)) return false;
+        if (!q) return true;
+
+        return [
+          user.userId, user.name, user.mobile, user.email,
+          user.officeName, user.district, user.promoCode, user.gst
+        ].join(" ").toLowerCase().includes(q);
+      });
+    }
+
+    function getAvatarHTML(user) {
+      const raw = String(user.photoUrl || user.photoURL || user.photo || "").trim();
+      const initial = escapeHTML((user.name || "U").trim().charAt(0).toUpperCase());
+      if (raw && (/^https?:\/\//i.test(raw) || /^data:image\//i.test(raw))) {
+        return `<div class="avatar-circle"><img src="${escapeHTML(raw)}" alt="" onerror="this.parentElement.textContent='${initial}'"></div>`;
+      }
+      return `<div class="avatar-circle">${initial}</div>`;
+    }
+
+    function renderAdminUsers() {
+      const body = $("adminUsersBody");
+      const list = getFilteredAdminUsers();
+      $("adminUserResultCount").textContent = `${list.length} of ${allUsers.length} users`;
+      $("selectAllUsers").checked = false;
+      updateBulkBar();
+
+      if (!list.length) {
+        body.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:28px; color:var(--text-muted);">কোনো ইউজার পাওয়া যায়নি।</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = list.map(user => {
+        const active = String(user.status).toLowerCase() === "active";
+        const uid = escapeJS(user.userId);
+        const cleanPhone = String(user.mobile || "").replace(/\D/g, "");
+        return `
+          <tr>
+            <td><input type="checkbox" class="user-row-check" value="${escapeHTML(user.userId)}" onchange="updateBulkBar()"></td>
+            <td>
+              <span class="copy-chip" onclick="copyText('${uid}')" title="Click to copy ID">
+                ${escapeHTML(user.userId)} <i class="fa-regular fa-copy" style="font-size:11px; color:#94a3b8;"></i>
+              </span>
+            </td>
+            <td>
+              <div class="user-cell">
+                ${getAvatarHTML(user)}
+                <div>
+                  <strong style="display:block; color:var(--text-main);">${escapeHTML(user.name || "")}</strong>
+                  <small style="color:var(--text-muted); font-size:11px;">${escapeHTML(user.designation || "")}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span>${escapeHTML(user.mobile || "-")}</span>
+                ${cleanPhone ? `<button class="btn btn-whatsapp" style="padding:4px 7px; font-size:11px;" onclick="openWhatsAppUser('${uid}')" title="WhatsApp Message"><i class="fa-brands fa-whatsapp"></i></button>` : ""}
+              </div>
+            </td>
+            <td>
+              <strong style="display:block; font-size:12.5px;">${escapeHTML(user.officeName || "-")}</strong>
+              <small style="color:var(--text-muted);">${escapeHTML(user.district || "-")}</small>
+            </td>
+            <td><span class="promo-tag">${escapeHTML(user.promoCode || user.gst || "—")}</span></td>
+            <td>
+              <span class="status-pill ${active ? "active" : "inactive"}">
+                <i class="fa-solid fa-circle" style="font-size:7px;"></i>
+                ${active ? "Active" : "Inactive"}
+              </span>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-dark" onclick="openQrIdCard('${uid}')" title="Digital ID & QR"><i class="fa-solid fa-qrcode"></i></button>
+                <button class="btn btn-danger" onclick="openUserReceipt('${uid}')" title="Generate official receipt"><i class="fa-solid fa-receipt"></i> Receipt</button>
+                <button class="btn btn-ghost" onclick="viewUser('${uid}')">View</button>
+                <button class="btn btn-primary" onclick="editUser('${uid}')">Edit</button>
+                <button class="btn btn-warning" onclick="assignUser('${uid}')">Services</button>
+                <button class="btn ${active ? "btn-danger" : "btn-success"}" onclick="toggleUser('${uid}')">
+                  ${active ? "Deactivate" : "Activate"}
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAdminServices() {
+      const box = $("adminServices");
+      if (!allServices.length) {
+        box.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-muted);">কোনো সার্ভিস যোগ করা হয়নি।</div>`;
+        return;
+      }
+
+      box.innerHTML = allServices.map(s => `
+        <div class="service-item-card">
+          <div class="service-item-top">
+            <div class="service-emoji">${escapeHTML(s.icon || "📄")}</div>
+            <div>
+              <h3>${escapeHTML(s.name)}</h3>
+              <p>${escapeHTML(s.description || "Online Service Portal")}</p>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-ghost" style="flex:1;" onclick="openService('${escapeJS(s.name)}', '${escapeJS(s.url)}')">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Preview
+            </button>
+            <button class="btn btn-danger" onclick="deleteService('${escapeJS(s.id)}')">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* ============================================================
+       BARCODE & QR SCANNER (LIVE CAMERA + MANUAL)
+    ============================================================ */
+    function openBarcodeScanner() {
+      openModal("scannerModal");
+      $("manualScanInput").value = "";
+
+      if (typeof Html5Qrcode === "undefined") {
+        showToast("Scanner library load hoyni, manual ID din.", "error");
+        return;
+      }
+
+      setTimeout(() => {
+        try {
+          html5QrScanner = new Html5Qrcode("qrReaderBox");
+          html5QrScanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 230, height: 230 } },
+            (decodedText) => {
+              closeBarcodeScanner();
+              handleScannedCode(decodedText);
+            },
+            () => {}
+          ).catch(() => {
+            $("qrReaderBox").innerHTML = `<div style="padding:24px; color:#cbd5e1; font-size:13px;">Camera access পাওয়া যায়নি। নিচে User ID টাইপ করে খুঁজুন।</div>`;
+          });
+        } catch (e) {}
+      }, 250);
+    }
+
+    function closeBarcodeScanner() {
+      if (html5QrScanner) {
+        html5QrScanner.stop().then(() => html5QrScanner.clear()).catch(() => {});
+        html5QrScanner = null;
+      }
+      closeModal("scannerModal");
+    }
+
+    function handleScannedCode(rawCode) {
+      const code = String(rawCode || "").trim();
+      if (!code) return showToast("Valid Barcode বা User ID দিন।", "error");
+
+      // Match by UserID, Mobile, or Promo Code
+      const found = allUsers.find(u =>
+        String(u.userId).toLowerCase() === code.toLowerCase() ||
+        String(u.mobile).trim() === code ||
+        String(u.promoCode || u.gst || "").toLowerCase() === code.toLowerCase()
+      );
+
+      if (!found) {
+        showToast(`"${code}" এর কোনো ইউজার পাওয়া যায়নি!`, "error");
+        return;
+      }
+
+      showToast(`Matched: ${found.name} (${found.userId})`, "success");
+      viewUser(found.userId);
+    }
+
+    /* ============================================================
+       DIGITAL ID CARD & QR CODE GENERATOR
+    ============================================================ */
+    function openQrIdCard(userId) {
+      const u = allUsers.find(x => String(x.userId).toLowerCase() === String(userId).toLowerCase());
+      if (!u) return;
+
+      currentQrUserId = u.userId;
+      const active = String(u.status).toLowerCase() === "active";
+      $("idCardName").textContent = u.name || "-";
+      $("idCardUserId").textContent = u.userId;
+      $("idCardOffice").textContent = `${u.officeName || ""}${u.district ? " • " + u.district : ""}`;
+      const photo = getUserPhotoUrl(u);
+      const photoEl = $("idCardPhoto");
+      photoEl.src = photo || "";
+      photoEl.style.visibility = photo ? "visible" : "hidden";
+
+      const badge = $("idCardStatusBadge");
+      badge.textContent = active ? "ACTIVE" : "INACTIVE";
+      badge.style.background = active ? "#10b981" : "#ef4444";
+
+      const qrPayload = [
+        "JANA ONLINE SERVICE (JOS)",
+        `User ID: ${u.userId || ""}`,
+        `Name: ${u.name || ""}`,
+        `Mobile: ${u.mobile || ""}`,
+        `Email: ${u.email || ""}`,
+        `Status: ${u.status || ""}`
+      ].join("\n");
+      const qrBox = $("userQrCodeBox");
+      qrBox.innerHTML = "";
+      if (window.QRCode) new QRCode(qrBox, {
+        text: qrPayload, width: 86, height: 86,
+        colorDark:"#0f172a", colorLight:"#ffffff",
+        correctLevel:QRCode.CorrectLevel.M
+      });
+      makeBarcode("userIdBarcode", u.userId, 38);
+      $("shareIdWhatsAppBtn").onclick = () => openWhatsAppUser(u.userId);
+      openModal("qrIdCardModal");
+    }
+
+    function openUserReceipt(userId) {
+      const u = allUsers.find(x => String(x.userId).toLowerCase() === String(userId).toLowerCase());
+      if (!u) return showToast("User পাওয়া যায়নি।", "error");
+
+      currentReceiptUserId = u.userId;
+      const services = getAssignedActiveServices(u.userId);
+      const now = new Date();
+      const validUntil = new Date(now);
+      validUntil.setMonth(validUntil.getMonth() + 6);
+      const rate = 50;
+      const gross = services.length * rate;
+      const receiptNo = makeReceiptNumber(u, now);
+      const adminName = currentAdmin?.name || currentAdmin?.adminName || currentAdmin?.adminId || currentAdmin?.id || "JOS Admin";
+      const photo = getUserPhotoUrl(u);
+      const serviceRows = services.length ? services.map((s, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><b>${escapeHTML(s.name || "Service")}</b><br><span style="color:#667085">${escapeHTML(s.description || "Assigned JOS service")}</span></td>
+          <td>6 Months</td><td style="text-align:right">₹${rate.toFixed(2)}</td><td style="text-align:right">₹${rate.toFixed(2)}</td>
+        </tr>`).join("") : `<tr><td colspan="5" style="text-align:center;padding:14px">No active service assigned to this member.</td></tr>`;
+
+      const details = [
+        ["Member / User ID",u.userId],["Full Name",u.name],["Designation",u.designation],
+        ["Mobile Number",u.mobile],["Email Address",u.email],["Office Name",u.officeName],
+        ["Office Type",u.officeType],["Office Address",u.officeAddress],
+        ["District",u.district],["State",u.state],["PIN Code",u.pincode],
+        ["Promo Code",u.promoCode || u.gst],["Account Status",u.status]
+      ];
+      $("receiptPrintArea").innerHTML = `
+        <div class="receipt-company-head">
+          <div>
+            <h2>JANA ONLINE SERVICE <span style="font-size:11px;color:#0f766e">(JOS)</span></h2>
+            <p>Online Service &amp; Digital Assistance Centre</p>
+            <p>Kakdwip, South 24 Pgs, West Bengal - 743347</p>
+            <p>Phone: 9907992247 &nbsp; | &nbsp; Email: janaonlineservice4@gmail.com</p>
+          </div>
+          <div class="admin-authorised-stamp">ADMIN<br>AUTHORISED<br><span style="font-size:8px">VERIFIED</span></div>
+        </div>
+        <div class="receipt-doc-title"><h3>MEMBER SERVICE RECEIPT</h3><small>Membership &amp; Assigned Service Details • Private Service Record</small></div>
+        <div class="receipt-meta">
+          <span><b>Receipt No:</b> ${escapeHTML(receiptNo)}</span>
+          <span><b>Issue Date:</b> ${escapeHTML(formatJOSDate(now))}</span>
+          <span><b>Generated By:</b> ${escapeHTML(adminName)}</span>
+        </div>
+        <div class="receipt-user">
+          <div class="receipt-user-grid">
+            ${details.map(([k,v])=>`<div class="receipt-field"><b>${escapeHTML(k)}</b>${escapeHTML(v || "-")}</div>`).join("")}
+          </div>
+          ${photo ? `<img class="receipt-photo" src="${escapeHTML(photo)}" alt="Member photo">` : `<div class="receipt-photo" style="display:grid;place-items:center;color:#94a3b8;font-size:10px">USER PHOTO</div>`}
+        </div>
+        <h4 style="font-size:12px;color:#102a43;border-bottom:1px solid #cbd5e1;padding-bottom:6px">ASSIGNED SERVICE DETAILS</h4>
+        <table class="receipt-table">
+          <thead><tr><th>SL</th><th>Service Name &amp; Details</th><th>Validity</th><th style="text-align:right">Rate</th><th style="text-align:right">Amount</th></tr></thead>
+          <tbody>${serviceRows}</tbody>
+        </table>
+        <div class="receipt-total">
+          <div><span>Total Assigned Services</span><b>${services.length}</b></div>
+          <div><span>Rate Per Service</span><b>₹${rate.toFixed(2)}</b></div>
+          <div class="gross"><span>GROSS TOTAL</span><span>₹${gross.toFixed(2)}</span></div>
+        </div>
+        <div class="receipt-validity"><b>Service Validity:</b> Six (6) months from issue date — <b>${escapeHTML(validUntil.toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"}))}</b> পর্যন্ত। Validity applies to the services listed above.</div>
+        <div class="receipt-footer">
+          <div>
+            <div class="admin-authorised-stamp">ADMIN AUTHORISED<br>✓ VERIFIED</div>
+            <p style="margin-top:8px"><b>Authorised By:</b> ${escapeHTML(adminName)}<br><b>Date &amp; Time:</b> ${escapeHTML(formatJOSDate(now))}<br><b>Verification:</b> Admin generated receipt</p>
+          </div>
+          <div class="receipt-barcode"><svg id="receiptBarcode"></svg><p style="font-size:8px;text-align:center;color:#667085">${escapeHTML(u.userId)}</p></div>
+        </div>
+        <p class="receipt-note">This is a computer-generated Jana Online Service receipt. Please verify the member ID and assigned services. This is not a government-issued document.</p>
+      `;
+      makeBarcode("receiptBarcode", u.userId, 42);
+      openModal("userReceiptModal");
+    }
+
+    function printUserReceipt() {
+      if (!currentReceiptUserId) return;
+      document.body.classList.add("jos-printing");
+      window.print();
+      setTimeout(()=>document.body.classList.remove("jos-printing"),700);
+    }
+
+    function downloadReceiptWord() {
+      const area = $("receiptPrintArea");
+      if (!area || !currentReceiptUserId) return;
+      const htmlDoc = `<!doctype html><html><head><meta charset="utf-8"><title>JOS Receipt</title>
+        <style>body{font-family:Arial,sans-serif;padding:20px;color:#172033}.receipt-paper{max-width:780px;margin:auto}
+        table{width:100%;border-collapse:collapse}th{background:#12304a;color:#fff}td,th{border:1px solid #d9e1ea;padding:8px;font-size:11px}
+        .admin-authorised-stamp{display:inline-block;border:2px solid #c51f32;color:#c51f32;padding:5px 9px;font-weight:bold}
+        img{max-width:90px}</style></head><body>${area.innerHTML}</body></html>`;
+      downloadBlob("\ufeff"+htmlDoc,`JOS-Receipt-${currentReceiptUserId}.doc`,"application/msword;charset=utf-8");
+      showToast("Receipt Word file downloaded","success");
+    }
+
+    async function downloadMemberCard() {
+      const card = $("digitalIdCardArea");
+      if (!card) return;
+      if (!window.html2canvas) return showToast("Card image library load হয়নি। Print ID ব্যবহার করুন।","error");
+      try {
+        const canvas = await html2canvas(card,{scale:3,backgroundColor:null,useCORS:true});
+        const a = document.createElement("a");
+        a.href = canvas.toDataURL("image/png");
+        a.download = `JOS-Member-ID-${currentQrUserId}.png`;
+        a.click();
+        showToast("Member ID card downloaded","success");
+      } catch(e) {
+        console.error(e);
+        showToast("ID card image তৈরি হয়নি। Print ID ব্যবহার করুন।","error");
+      }
+    }
+
+    function printMemberCard() {
+      document.body.classList.add("jos-card-printing");
+      window.print();
+      setTimeout(()=>document.body.classList.remove("jos-card-printing"),700);
+    }
+
+    function downloadQrPng() {
+      const canvas = $("userQrCodeBox").querySelector("canvas");
+      const img = $("userQrCodeBox").querySelector("img");
+      const dataUrl = canvas ? canvas.toDataURL("image/png") : (img ? img.src : "");
+      if (!dataUrl) return showToast("QR ready noy.", "error");
+
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = `JOS-QR-${currentQrUserId}.png`;
+      a.click();
+      showToast("QR Code PNG downloaded!", "success");
+    }
+
+    /* ============================================================
+       WHATSAPP DIRECT & BULK ACTIONS
+    ============================================================ */
+    function openWhatsAppUser(userId) {
+      const u = allUsers.find(x => x.userId === userId);
+      if (!u || !u.mobile) return showToast("Mobile number পাওয়া যায়নি।", "error");
+
+      let phone = String(u.mobile).replace(/\D/g, "");
+      if (phone.length === 10) phone = "91" + phone;
+
+      const msg = encodeURIComponent(
+        `নমস্কার ${u.name},\nJana Online Service-এ আপনার অ্যাকাউন্ট তথ্য:\n• User ID: ${u.userId}\n• Office: ${u.officeName}\n• Status: ${u.status}\nধন্যবাদ।`
+      );
+      window.open(`https://wa.me/${phone}?text=${msg}`, "_blank");
+    }
+
+    function updateBulkBar() {
+      const selected = document.querySelectorAll(".user-row-check:checked").length;
+      const bar = $("bulkActionBar");
+      if (selected > 0) {
+        $("bulkSelectedCount").textContent = `${selected} user(s) selected`;
+        bar.classList.add("active");
+      } else {
+        bar.classList.remove("active");
+      }
+    }
+
+    function clearBulkSelection() {
+      document.querySelectorAll(".user-row-check").forEach(cb => { cb.checked = false; });
+      $("selectAllUsers").checked = false;
+      updateBulkBar();
+    }
+
+    async function bulkToggleUsers(targetStatus) {
+      const ids = Array.from(document.querySelectorAll(".user-row-check:checked")).map(cb => cb.value);
+      if (!ids.length) return;
+
+      const toToggle = ids.filter(id => {
+        const u = allUsers.find(x => x.userId === id);
+        if (!u) return false;
+        const isAct = String(u.status).toLowerCase() === "active";
+        return targetStatus === "active" ? !isAct : isAct;
+      });
+
+      if (!toToggle.length) {
+        showToast(`Selected users ইতিমধ্যেই ${targetStatus} আছে।`);
+        return;
+      }
+
+      if (!confirm(`${toToggle.length} জন ইউজারের স্ট্যাটাস ${targetStatus.toUpperCase()} করবেন?`)) return;
+
+      showLoader(`Updating ${toToggle.length} users...`);
+      for (const uid of toToggle) {
+        await api("toggleUser", { userId: uid });
+      }
+      hideLoader();
+      showToast(`${toToggle.length} users updated!`, "success");
+      loadAdminData();
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text);
+      showToast(`Copied: ${text}`, "success");
+    }
+
+    /* ============================================================
+       STANDARD USER & SERVICE CRUD
+    ============================================================ */
+    function viewUser(userId) {
+      const u = allUsers.find(x => x.userId === userId);
+      if (!u) return;
+
+      const items = [
+        ["User ID", u.userId], ["Name", u.name], ["Designation", u.designation],
+        ["Mobile", u.mobile], ["Email", u.email], ["Office Name", u.officeName],
+        ["Office Type", u.officeType], ["District", u.district], ["State", u.state],
+        ["Pincode", u.pincode], ["Promo Code", u.promoCode || u.gst], ["Status", u.status],
+        ["Office Address", u.officeAddress]
+      ];
+
+      $("adminProfileContent").innerHTML = items.map(([k, v]) => `
+        <div class="detail-box" style="${k === "Office Address" ? "grid-column:1/-1;" : ""}">
+          <small>${escapeHTML(k)}</small>
+          <strong>${escapeHTML(v || "-")}</strong>
+        </div>
+      `).join("");
+
+      const assignedIds = allAssignments
+        .filter(a => String(a.UserID).toLowerCase() === userId.toLowerCase() && String(a.Status).toLowerCase() === "active")
+        .map(a => String(a.ServiceID));
+      const userSrv = allServices.filter(s => assignedIds.includes(String(s.id)));
+
+      $("userAssignedServicesPreview").innerHTML = `
+        <div class="detail-box">
+          <small>Active Assigned Services (${userSrv.length})</small>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
+            ${userSrv.length ? userSrv.map(s => `<span style="background:var(--primary-soft); color:var(--primary); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700;">${escapeHTML(s.icon)} ${escapeHTML(s.name)}</span>`).join("") : `<span style="font-size:12px; color:var(--text-muted);">কোনো সার্ভিস অ্যাসাইন করা নেই</span>`}
+          </div>
+        </div>
+      `;
+
+      const uid = escapeJS(u.userId);
+      $("userDetailsFooter").innerHTML = `
+        <button type="button" class="btn btn-dark" onclick="closeModal('userDetailsModal'); openQrIdCard('${uid}')"><i class="fa-solid fa-qrcode"></i> QR ID Card</button>
+        <button type="button" class="btn btn-danger" onclick="closeModal('userDetailsModal'); openUserReceipt('${uid}')"><i class="fa-solid fa-receipt"></i> Receipt</button>
+        <button type="button" class="btn btn-warning" onclick="closeModal('userDetailsModal'); assignUser('${uid}')">Assign Services</button>
+        <button type="button" class="btn btn-primary" onclick="closeModal('userDetailsModal'); editUser('${uid}')">Edit Profile</button>
+      `;
+
+      openModal("userDetailsModal");
+    }
+
+    function editUser(userId) {
+      const u = allUsers.find(x => x.userId === userId);
+      if (!u) return;
+
+      $("editOldUserId").value = u.userId;
+      $("editUserId").value = u.userId;
+      $("editName").value = u.name || "";
+      $("editDesignation").value = u.designation || "";
+      $("editMobile").value = u.mobile || "";
+      $("editEmail").value = u.email || "";
+      $("editOfficeName").value = u.officeName || "";
+      $("editOfficeType").value = u.officeType || "";
+      $("editOfficeAddress").value = u.officeAddress || "";
+      $("editDistrict").value = u.district || "";
+      $("editState").value = u.state || "";
+      $("editPincode").value = u.pincode || "";
+      $("editGST").value = u.gst || "";
+      $("editPassword").value = "";
+
+      openModal("editUserModal");
+    }
+
+    async function saveEditedUser(e) {
+      e.preventDefault();
+      const data = {
+        oldUserId: $("editOldUserId").value,
+        userId: $("editUserId").value.trim(),
+        name: $("editName").value.trim(),
+        designation: $("editDesignation").value.trim(),
+        mobile: $("editMobile").value.trim(),
+        email: $("editEmail").value.trim(),
+        officeName: $("editOfficeName").value.trim(),
+        officeType: $("editOfficeType").value.trim(),
+        officeAddress: $("editOfficeAddress").value.trim(),
+        district: $("editDistrict").value.trim(),
+        state: $("editState").value.trim(),
+        pincode: $("editPincode").value.trim(),
+        gst: $("editGST").value.trim(),
+        password: $("editPassword").value
+      };
+
+      showLoader("Updating user...");
+      const res = await api("editUser", data);
+      hideLoader();
+
+      if (!res.success) {
+        showToast(res.message || "Update failed", "error");
+        return;
+      }
+
+      closeModal("editUserModal");
+      showToast("User updated successfully", "success");
+      loadAdminData();
+    }
+
+    async function toggleUser(userId) {
+      const u = allUsers.find(x => x.userId === userId);
+      if (!u) return;
+      const isAct = String(u.status).toLowerCase() === "active";
+      if (!confirm(isAct ? "এই User-কে Deactivate করবেন?" : "এই User-কে Activate করবেন?")) return;
+
+      showLoader("Updating status...");
+      const res = await api("toggleUser", { userId });
+      hideLoader();
+
+      if (!res.success) {
+        showToast(res.message || "Status update failed", "error");
+        return;
+      }
+
+      showToast("User status updated", "success");
+      loadAdminData();
+    }
+
+    async function createService(e) {
+      e.preventDefault();
+      const name = $("serviceName").value.trim();
+      const icon = $("serviceIcon").value.trim() || "📄";
+      const description = $("serviceDescription").value.trim();
+      const url = $("serviceUrl").value.trim();
+
+      if (!name || !/^https?:\/\/.+/i.test(url)) {
+        showToast("সঠিক Service Name এবং HTTP/HTTPS URL দিন।", "error");
+        return;
+      }
+
+      showLoader("Adding service...");
+      const res = await api("addService", { name, icon, description, url });
+      hideLoader();
+
+      if (!res.success) {
+        showToast(res.message || "Service save হয়নি।", "error");
+        return;
+      }
+
+      $("serviceForm").reset();
+      closeModal("serviceModal");
+      showToast("Service added successfully", "success");
+      loadAdminData();
+    }
+
+    async function deleteService(serviceId) {
+      if (!confirm("এই Service Delete করবেন?")) return;
+      showLoader("Deleting service...");
+      const res = await api("deleteService", { serviceId });
+      hideLoader();
+
+      if (!res.success) {
+        showToast(res.message || "Delete failed", "error");
+        return;
+      }
+
+      showToast("Service deleted", "success");
+      loadAdminData();
+    }
+
+    function assignUser(userId) {
+      $("assignUserId").value = userId;
+      const assignedIds = allAssignments
+        .filter(a => String(a.UserID).toLowerCase() === userId.toLowerCase() && String(a.Status).toLowerCase() === "active")
+        .map(a => String(a.ServiceID));
+
+      const box = $("assignServicesList");
+      if (!allServices.length) {
+        box.innerHTML = `<p style="color:var(--text-muted); text-align:center;">আগে Service তৈরি করুন।</p>`;
+        openModal("assignModal");
+        return;
+      }
+
+      box.innerHTML = allServices.map(s => {
+        const checked = assignedIds.includes(String(s.id)) ? "checked" : "";
+        return `
+          <label style="display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--border); border-radius:10px; background:var(--bg-subtle); cursor:pointer;">
+            <input type="checkbox" class="assign-check" value="${escapeHTML(s.id)}" ${checked} style="width:17px; height:17px; accent-color:var(--primary);">
+            <div>
+              <strong style="display:block; font-size:14px;">${escapeHTML(s.icon)} ${escapeHTML(s.name)}</strong>
+              <small style="color:var(--text-muted); font-size:12px;">${escapeHTML(s.description || "")}</small>
+            </div>
+          </label>
+        `;
+      }).join("");
+
+      openModal("assignModal");
+    }
+
+    async function saveAssignments() {
+      const userId = $("assignUserId").value;
+      const serviceIds = Array.from(document.querySelectorAll(".assign-check:checked")).map(el => el.value);
+
+      showLoader("Saving assignments...");
+      const res = await api("assignServices", { userId, serviceIds });
+      hideLoader();
+
+      if (!res.success) {
+        showToast(res.message || "Assignment failed", "error");
+        return;
+      }
+
+      closeModal("assignModal");
+      showToast("Assignments updated", "success");
+      loadAdminData();
+    }
+
+    async function sendAdminNotification(e) {
+      e.preventDefault();
+      if (!currentAdmin) return;
+
+      const title = $("adminNotificationTitle").value.trim();
+      const message = $("adminNotificationMessage").value.trim();
+      const type = $("adminNotificationType").value;
+      const target = $("adminNotificationTarget").value;
+      const userId = $("adminNotificationUserId").value.trim();
+
+      if (!title || !message) {
+        showToast("Title এবং Message লিখুন।", "error");
+        return;
+      }
+      if (target === "specific" && !userId) {
+        showToast("নির্দিষ্ট User ID লিখুন।", "error");
+        return;
+      }
+
+      const btn = $("adminSendNotificationBtn");
+      const status = $("adminNotificationStatus");
+      btn.disabled = true;
+      status.textContent = "Notification পাঠানো হচ্ছে...";
+
+      const res = await api("sendNotification", {
+        title,
+        message,
+        type,
+        targetUserId: target === "all" ? "ALL" : userId,
+        adminId: currentAdmin.adminId || currentAdmin.id || ""
+      });
+
+      btn.disabled = false;
+
+      if (!res || !res.success) {
+        const msg = res?.message || "Notification পাঠানো যায়নি।";
+        status.textContent = msg;
+        showToast(msg, "error");
+        return;
+      }
+
+      $("adminNotificationForm").reset();
+      $("adminNotificationUserWrap").classList.add("hidden");
+      status.textContent = "Notification সফলভাবে পাঠানো হয়েছে।";
+      showToast("Notification sent!", "success");
+    }
+
+    function exportAdminUsers(format) {
+      const rows = getFilteredAdminUsers();
+      if (!rows.length) {
+        showToast("Export করার মতো কোনো রেকর্ড নেই।", "error");
+        return;
+      }
+
+      const headers = ["User ID", "Name", "Designation", "Mobile", "Email", "Office Name", "Office Type", "Office Address", "District", "State", "Pincode", "Promo Code", "Status"];
+      const values = rows.map(u => [u.userId, u.name, u.designation, u.mobile, u.email, u.officeName, u.officeType, u.officeAddress, u.district, u.state, u.pincode, u.promoCode || u.gst, u.status]);
+      const clean = v => String(v ?? "").replace(/\r?\n/g, " ").trim();
+      const stamp = new Date().toISOString().slice(0, 10);
+
+      if (format === "csv") {
+        const csv = [headers, ...values].map(r => r.map(v => `"${clean(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+        downloadBlob("\uFEFF" + csv, `JOS-Users-${stamp}.csv`, "text/csv;charset=utf-8;");
+        showToast("CSV downloaded", "success");
+      } else if (format === "excel") {
+        const table = `<table><thead><tr>${headers.map(h => `<th>${escapeHTML(h)}</th>`).join("")}</tr></thead><tbody>${values.map(r => `<tr>${r.map(v => `<td>${escapeHTML(clean(v))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+        downloadBlob("\uFEFF" + table, `JOS-Users-${stamp}.xls`, "application/vnd.ms-excel;charset=utf-8;");
+        showToast("Excel downloaded", "success");
+      } else if (format === "pdf") {
+        const w = window.open("", "_blank");
+        if (!w) return showToast("Popup blocked. Allow popups to print.", "error");
+        const table = `<table><thead><tr>${headers.map(h => `<th>${escapeHTML(h)}</th>`).join("")}</tr></thead><tbody>${values.map(r => `<tr>${r.map(v => `<td>${escapeHTML(clean(v))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+        w.document.write(`<!doctype html><html><head><title>JOS User Report</title><style>body{font-family:sans-serif;padding:20px}h2{color:#0f172a}table{width:100%;border-collapse:collapse;font-size:11px}th{background:#0f172a;color:#fff;padding:8px;text-align:left}td{border:1px solid #cbd5e1;padding:6px}</style></head><body><h2>Jana Online Service — User Report (${rows.length})</h2>${table}<script>window.onload=()=>window.print()<\/script></body></html>`);
+        w.document.close();
+      }
+    }
+
+    function downloadBlob(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function openService(title, url) {
+      if (!url) return showToast("URL পাওয়া যায়নি।", "error");
+      $("viewerTitle").textContent = title;
+      $("serviceFrame").src = url;
+      $("serviceViewer").classList.add("active");
+    }
+
+    function closeServiceViewer() {
+      $("serviceViewer").classList.remove("active");
+      $("serviceFrame").src = "about:blank";
+    }
+
+    function openModal(id) { $(id)?.classList.add("active"); }
+    function closeModal(id) { $(id)?.classList.remove("active"); }
+
+    function escapeHTML(v) {
+      return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    function escapeJS(v) {
+      return String(v ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\r?\n/g, "\\n");
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
